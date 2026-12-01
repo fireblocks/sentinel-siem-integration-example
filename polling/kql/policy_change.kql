@@ -1,0 +1,13 @@
+// Analytics rule: any change to the transaction authorization policy.
+// Schedule: run every 5 minutes with a query period of 1 day.
+// The ingestion_time() filter selects rows that arrived in the last 10 minutes (the 5 minute
+// interval plus 5 minutes of slack), so rows that reach Sentinel after the event time are still
+// evaluated. The 1 day query period stops the rule's own time filter from hiding them. The slack
+// means a row can be seen by two runs, so group alerts into one incident per user.
+// The Policies category covers every change to a policy, up to and including a policy
+// going into effect. Narrow Event to "Published policy" and "Put policy into effect" to
+// alert only when a change becomes live.
+FireblocksAudit_CL
+| where ingestion_time() >= ago(10m)
+| where Category == "Policies"
+| project TimeGenerated, UserName, UserId, Subject, Event, Synthetic

@@ -1,0 +1,15 @@
+// Analytics rule: user, role or IP allowlist change outside business hours.
+// Schedule: run every 15 minutes with a query period of 1 day.
+// The ingestion_time() filter selects rows that arrived in the last 20 minutes (the 15 minute
+// interval plus 5 minutes of slack), so rows that reach Sentinel late are still evaluated. The
+// 1 day query period stops the rule's own time filter from hiding events whose event time is
+// older than the interval, which is the case for the generator's off-hours test event. The
+// slack means a row can be seen by two runs, so group alerts into one incident per user.
+// Business hours here are 07:00 to 19:59 UTC; adjust them to your time zone.
+FireblocksAudit_CL
+| where ingestion_time() >= ago(20m)
+| where Category == "Administration"
+| where Subject in ("User", "New user", "Edit user", "Whitelisted IP")
+| where Event in ("Changed role", "Deactivated", "Deleted", "Approved", "Submitted request", "List updated")
+| where hourofday(TimeGenerated) !between (7 .. 19)
+| summarize Events = count(), Actions = make_set(strcat(Subject, " / ", Event), 10), FirstSeen = min(TimeGenerated) by UserName, UserId

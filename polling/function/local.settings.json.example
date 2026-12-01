@@ -1,0 +1,14 @@
+{
+  "IsEncrypted": false,
+  "Values": {
+    "AzureWebJobsStorage": "UseDevelopmentStorage=true",
+    "FUNCTIONS_WORKER_RUNTIME": "python",
+    "FIREBLOCKS_API_KEY": "<api-key-id>",
+    "FIREBLOCKS_SECRET_KEY_PATH": "../secrets/fireblocks_secret.key",
+    "FIREBLOCKS_BASE_PATH": "https://sandbox-api.fireblocks.io/v1",
+    "DCR_ENDPOINT": "<dcr-logs-ingestion-endpoint>",
+    "DCR_IMMUTABLE_ID": "<dcr-immutable-id>",
+    "DCR_STREAM_NAME": "Custom-FireblocksAudit_CL",
+    "STATE_ACCOUNT_URL": "<storage-table-endpoint>"
+  }
+}

@@ -1,0 +1,14 @@
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+secrets/
+**/function/local.settings.json
+samples/
+.venv/
+__pycache__/
+*.pyc
+.python_packages/
+.azure/
+**/infra/main.json

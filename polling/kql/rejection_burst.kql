@@ -1,0 +1,12 @@
+// Analytics rule: five or more rejected or policy-blocked transactions by one user in 10 minutes.
+// Schedule: run every 5 minutes with a query period of 10 minutes.
+// The count covers the 10 minutes before each run instead of fixed clock-aligned time buckets,
+// so a burst that straddles a bucket boundary is still counted once. Consecutive runs overlap,
+// so group alerts into one incident per user.
+// Event names come from the Fireblocks Audit Log Events reference (https://developers.fireblocks.com/reference/audit-log-events).
+FireblocksAudit_CL
+| where TimeGenerated >= ago(10m)
+| where Category == "Transactions" and Subject == "Transaction"
+| where Event in ("Rejected", "Rejected by AML", "Blocked by TAP")
+| summarize Rejections = count(), FirstSeen = min(TimeGenerated), LastSeen = max(TimeGenerated) by UserName, UserId
+| where Rejections >= 5

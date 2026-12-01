@@ -1,0 +1,12 @@
+// Saved function FireblocksWebhookDedup (deployed by infra/main.bicep, alias FireblocksWebhookDedup).
+// FireblocksWebhook_CL can hold several rows with the same EventId when a queue message is processed
+// more than once. This function returns one row per EventId: the copy that arrived first.
+// IngestedAt is the ingestion time of that first copy, so a rule that filters on IngestedAt alerts
+// once when an event first appears and is not triggered again by a repeated copy.
+// EventId is the id of the event when the payload has one, and otherwise a hash of the event prefixed h-.
+// Rules must read this function, not the table.
+// A duplicate that arrives after the rule's query period has ended can no longer be matched
+// with its first copy, so keep the period at 1 day or more for rules that filter on IngestedAt.
+FireblocksWebhook_CL
+| extend IngestedAt = ingestion_time()
+| summarize arg_min(IngestedAt, *) by EventId

@@ -1,0 +1,5 @@
+azure-data-tables==12.7.0
+azure-functions==2.3.0
+azure-identity==1.27.0
+azure-monitor-ingestion==1.1.0
+fireblocks==36.0.0
